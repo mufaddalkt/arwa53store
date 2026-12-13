@@ -14,7 +14,11 @@ export default function handler(req, res) {
     return;
   }
 
-  const configuredPassword = process.env.ADMIN_PASSWORD || 'arwa53admin';
+  // No built-in default: the password must be set in the Vercel project settings.
+  const configuredPassword = process.env.ADMIN_PASSWORD;
+  if (!configuredPassword) {
+    return res.status(503).json({ success: false, message: 'ADMIN_PASSWORD is not configured on the server' });
+  }
 
   if (req.method === 'POST') {
     const { password, action } = req.body || {};
