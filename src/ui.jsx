@@ -92,7 +92,7 @@ export function Reveal({ children, delay = 0, as: Tag = 'div', className = '', v
     if (prefersReducedMotion() || !('IntersectionObserver' in window)) { setShown(true); return; }
     const obs = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { setShown(true); obs.disconnect(); } },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+      { threshold: 0, rootMargin: '0px 0px -6% 0px' }
     );
     obs.observe(el);
     return () => obs.disconnect();

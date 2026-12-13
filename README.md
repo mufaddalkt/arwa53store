@@ -1,6 +1,6 @@
 # Arwa 53 Collection — arwa53.com
 
-Storefront for **Arwa 53 Collection**, a boutique for designer gold-finish fashion jewellery in Najmi Bagh, Banswara, Rajasthan.
+Storefront for **Arwa 53 Collection**, a boutique for artificial jewellery with a gold look in Najmi Bagh, Banswara, Rajasthan.
 Live at <https://arwa53.com> (Vercel, project `arwa53store`).
 
 ## What's on the site

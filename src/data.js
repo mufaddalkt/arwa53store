@@ -25,7 +25,7 @@ export const CATEGORY_COPY = {
   All: {
     eyebrow: 'The full boutique',
     title: 'Every piece, one beautiful place',
-    text: 'Rings, earrings, chains and bangles in a warm gold finish with fine crystal stonework. Tap anything you love to see it up close.',
+    text: 'Artificial jewellery that looks like gold — rings, earrings, chains and bangles with sparkling crystal stones. Tap anything you love to see it up close.',
   },
   Rings: {
     eyebrow: 'Rings',
@@ -40,7 +40,7 @@ export const CATEGORY_COPY = {
   Chains: {
     eyebrow: 'Chains',
     title: 'Layer them. Wear them long.',
-    text: 'Fine links, flat weaves and charm chains with a rich, warm gold finish.',
+    text: 'Link chains, flat weaves and charm chains with a rich, warm gold look. Artificial jewellery, made to be layered.',
   },
   Bracelets: {
     eyebrow: 'Bangles & bracelets',
@@ -81,8 +81,8 @@ export const DEFAULT_STORE_INFO = {
     'https://wa.me/918619338794?text=Hello%20Arwa%2053%20Collection%2C%20I%20would%20like%20to%20inquire%20about%20your%20jewellery%20collection.',
   features: [
     'In-Store Try-on & Styling',
-    'Custom Resizing & Orders',
-    'Luxury Gift Packaging',
+    'Artificial Jewellery, Gold-Look Finish',
+    'Gift-Ready Packaging',
     'WhatsApp Concierge',
   ],
 };
@@ -105,25 +105,25 @@ export function loadStoreInfo() {
 /*  Catalogue                                                          */
 /* ------------------------------------------------------------------ */
 const RING_DESC =
-  'A hand-finished fashion ring in a warm gold finish, set with fine crystal stonework that catches every bit of light.';
+  'An artificial fashion ring with a warm gold-look finish, set with sparkling crystal stones that catch every bit of light.';
 const EARRING_DESC =
-  'Light, statement-making earrings in a warm gold finish with sparkling crystal accents. Easy to wear from day to night.';
+  'Light, statement-making artificial earrings with a warm gold-look finish and sparkling crystal accents. Easy to wear from day to night.';
 const CHAIN_DESC =
-  'A designer chain with a rich gold finish and carefully finished links. Wear it solo or layer it with your favourites.';
+  'An artificial designer chain with a rich gold-look finish. Wear it solo or layer it with your favourites.';
 const BRACELET_DESC =
-  'A handcrafted gold-finish bangle with detailed stonework, designed to sit beautifully on its own or in a stack.';
+  'An artificial gold-look bangle with detailed stonework, designed to sit beautifully on its own or in a stack.';
 
 const ring = (n, name, price, badge) => ({
-  id: `ring_${n}`, name, category: 'Rings', price, image: `images/rings/image_${n}.webp`, badge, desc: RING_DESC,
+  id: `ring_${n}`, name, category: 'Rings', price, image: `images/rings/image_${n}.webp?v=2`, badge, desc: RING_DESC,
 });
 const earring = (n, name, price, badge) => ({
-  id: `earring_${n}`, name, category: 'Earrings', price, image: `images/earrings/image_${n}.webp`, badge, desc: EARRING_DESC,
+  id: `earring_${n}`, name, category: 'Earrings', price, image: `images/earrings/image_${n}.webp?v=2`, badge, desc: EARRING_DESC,
 });
 const chain = (n, name, price, badge) => ({
-  id: `chain_${n}`, name, category: 'Chains', price, image: `images/chains/image_${n}.webp`, badge, desc: CHAIN_DESC,
+  id: `chain_${n}`, name, category: 'Chains', price, image: `images/chains/image_${n}.webp?v=2`, badge, desc: CHAIN_DESC,
 });
 const bangle = (n, name, badge) => ({
-  id: `img${n}`, name, category: 'Bracelets', price: 320, image: `images/bracelets/image_${n}.jpg`, badge, desc: BRACELET_DESC,
+  id: `img${n}`, name, category: 'Bracelets', price: 320, image: `images/bracelets/image_${n}.jpg?v=2`, badge, desc: BRACELET_DESC,
 });
 
 export const DEFAULT_PRODUCTS = [
@@ -150,7 +150,7 @@ export const DEFAULT_PRODUCTS = [
   earring(9, 'Ginkgo Fan Cluster Earrings', 170),
 
   // Chains
-  chain(1, 'Oval Link Gold-Finish Chain', 150, 'New Arrival'),
+  chain(1, 'Oval Link Gold-Look Chain', 150, 'New Arrival'),
   chain(2, 'Flat Link Layer Chain', 225, 'Signature'),
   chain(3, 'Emerald-Tone Charm Chain', 250, 'Bestseller'),
   chain(5, 'Flat Byzantine Chain', 170, 'New Arrival'),
@@ -196,7 +196,7 @@ export const DEFAULT_PRODUCTS = [
 ];
 
 // Bump this whenever the default catalogue changes so every device re-syncs.
-export const CATALOG_BUILD_VERSION = 'arwa53_v7_20261213_redesign';
+export const CATALOG_BUILD_VERSION = 'arwa53_v8_20261213_artificial';
 
 export function loadProducts() {
   try {
@@ -281,4 +281,13 @@ export function storeStatus(now = new Date()) {
 /* Shareable deep link for a piece:  https://arwa53.com/#piece=ring_3 */
 export function pieceUrl(id) {
   return `${window.location.origin}${window.location.pathname}#piece=${id}`;
+}
+
+/* Small (480px) version of a product photo, plus a srcset for responsive cards. */
+export function thumbOf(src) {
+  return typeof src === 'string' ? src.replace(/(image_\d+)\.(webp|jpg)\?v=2$/, '$1-sm.$2?v=2') : src;
+}
+export function imgSet(src) {
+  const sm = thumbOf(src);
+  return sm !== src ? `${sm} 480w, ${src} 960w` : undefined;
 }

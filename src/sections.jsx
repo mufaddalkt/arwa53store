@@ -5,7 +5,7 @@ import {
   Lock, ArrowUp, Store, Home, SlidersHorizontal,
 } from 'lucide-react';
 import { Reveal, Img, CountUp, useMagnetic, prefersReducedMotion } from './ui.jsx';
-import { CATEGORIES, CATEGORY_COPY, LOGO_SRC, formatINR, storeStatus, waLink } from './data.js';
+import { CATEGORIES, CATEGORY_COPY, LOGO_SRC, formatINR, storeStatus, waLink, thumbOf, imgSet } from './data.js';
 
 const HERO_VIDEOS = ['video3.mp4', 'video4.mp4', 'video5.mp4', 'video1.mp4', 'video2.mp4'];
 
@@ -14,7 +14,7 @@ const HERO_VIDEOS = ['video3.mp4', 'video4.mp4', 'video5.mp4', 'video1.mp4', 'vi
 /* ------------------------------------------------------------------ */
 export function Announcement({ storeInfo }) {
   const items = [
-    'Designer gold-finish jewellery from ₹150',
+    'Artificial jewellery with a gold look — from ₹150',
     `Visit our boutique · ${storeInfo.shortAddress}`,
     'Try every piece in store before you decide',
     `WhatsApp us · ${storeInfo.phone1}`,
@@ -81,8 +81,8 @@ export function Header({ wishCount, onSearch, onWish, onLogo, storeInfo }) {
           <a href="#top" className="brand" onClick={onLogo} aria-label="Arwa 53 Collection — home">
             <span className="brand-seal"><img src={LOGO_SRC} alt="" width="48" height="48" /></span>
             <span className="brand-text">
-              <span className="brand-name">Arwa&nbsp;53</span>
-              <span className="brand-sub">Collection</span>
+              <span className="brand-name">Arwa53</span>
+              <span className="brand-sub"><i /><em>Collection</em><i /></span>
             </span>
           </a>
 
@@ -112,7 +112,7 @@ export function Header({ wishCount, onSearch, onWish, onLogo, storeInfo }) {
 
       <div className={`mobile-menu ${menu ? 'is-open' : ''}`} aria-hidden={!menu}>
         <div className="mobile-menu-top">
-          <span className="brand-name">Arwa&nbsp;53</span>
+          <span className="brand-name">Arwa53 <span className="brand-sub inline"><i /><em>Collection</em><i /></span></span>
           <button className="icon-btn" onClick={() => setMenu(false)} aria-label="Close menu"><X size={24} /></button>
         </div>
         <nav className="mobile-menu-links">
@@ -154,6 +154,20 @@ export function Hero({ products, onOpen, onShop, storeInfo, ready }) {
   useEffect(() => {
     const t = setInterval(() => setStatus(storeStatus()), 60000);
     return () => clearInterval(t);
+  }, []);
+
+  /* only play the showreel while the hero is on screen (saves battery + keeps scrolling smooth) */
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const obs = new IntersectionObserver(([e]) => {
+      const v = vidRef.current;
+      if (!v) return;
+      if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      else v.pause();
+    }, { threshold: 0.05 });
+    obs.observe(el);
+    return () => obs.disconnect();
   }, []);
 
   /* gentle mouse parallax */
@@ -219,7 +233,7 @@ export function Hero({ products, onOpen, onShop, storeInfo, ready }) {
           </h1>
 
           <p className="hero-sub">
-            Designer gold-finish rings, earrings, chains and bangles with fine crystal stonework —
+            Artificial jewellery that looks like gold — rings, earrings, chains and bangles with sparkling crystal stones —
             handpicked in Banswara and priced from <strong>₹150</strong>.
           </p>
 
@@ -234,20 +248,12 @@ export function Hero({ products, onOpen, onShop, storeInfo, ready }) {
 
           <ul className="hero-trust">
             <li><Gem size={16} /> Try on in store</li>
-            <li><Ruler size={16} /> Custom resizing</li>
+            <li><Sparkles size={16} /> Looks like gold</li>
             <li><Gift size={16} /> Gift-ready packaging</li>
           </ul>
         </div>
 
         <div className="hero-visual">
-          <div className="orbit" aria-hidden="true">
-            <svg viewBox="0 0 200 200" className="orbit-svg">
-              <defs><path id="circ" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs>
-              <text><textPath href="#circ" startOffset="0">ARWA 53 COLLECTION ✦ BANSWARA ✦ GOLD-FINISH FASHION ✦</textPath></text>
-            </svg>
-            <span className="orbit-logo"><img src={LOGO_SRC} alt="" width="84" height="84" /></span>
-          </div>
-
           <div className="arch" style={{ '--tx': 'calc(var(--px, 0) * -14px)', '--ty': 'calc(var(--py, 0) * -10px)' }}>
             <div className="arch-frame">
               <video
@@ -257,7 +263,7 @@ export function Hero({ products, onOpen, onShop, storeInfo, ready }) {
                 muted
                 playsInline
                 autoPlay
-                preload="auto"
+                preload="metadata"
                 onEnded={next}
                 onTimeUpdate={onTime}
                 aria-label="Arwa 53 Collection showreel"
@@ -270,30 +276,31 @@ export function Hero({ products, onOpen, onShop, storeInfo, ready }) {
               </div>
               <button className="story-hit story-prev" onClick={prev} aria-label="Previous video" />
               <button className="story-hit story-next" onClick={next} aria-label="Next video" />
-              <div className="arch-caption"><Sparkles size={14} /> The Arwa 53 showreel</div>
             </div>
           </div>
 
-          {picks.a && (
-            <button className="float-card float-a" onClick={() => onOpen(picks.a)} style={{ '--fx': 'calc(var(--px, 0) * 22px)', '--fy': 'calc(var(--py, 0) * 16px)' }}>
-              <img src={picks.a.image} alt="" width="56" height="70" />
-              <span>
-                <em>Customer favourite</em>
-                <strong>{picks.a.name}</strong>
-                <b>{formatINR(picks.a.price)}</b>
-              </span>
-            </button>
-          )}
-          {picks.b && (
-            <button className="float-card float-b" onClick={() => onOpen(picks.b)} style={{ '--fx': 'calc(var(--px, 0) * -26px)', '--fy': 'calc(var(--py, 0) * -18px)' }}>
-              <img src={picks.b.image} alt="" width="56" height="70" />
-              <span>
-                <em>New arrival</em>
-                <strong>{picks.b.name}</strong>
-                <b>{formatINR(picks.b.price)}</b>
-              </span>
-            </button>
-          )}
+          <div className="hero-meta">
+            <div className="orbit" aria-hidden="true">
+            <svg viewBox="0 0 200 200" className="orbit-svg">
+              <defs><path id="circ" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs>
+              <text><textPath href="#circ" startOffset="0">ARWA53 COLLECTION ✦ BANSWARA ✦ ARTIFICIAL JEWELLERY ✦</textPath></text>
+            </svg>
+            <span className="orbit-logo"><img src={LOGO_SRC} alt="" width="84" height="84" /></span>
+            </div>
+
+            <div className="hero-picks">
+              {[['a', 'Customer favourite'], ['b', 'New arrival']].map(([k, label]) => picks[k] && (
+                <button key={k} className="mini-card" onClick={() => onOpen(picks[k])}>
+                  <img src={thumbOf(picks[k].image)} alt="" width="44" height="55" />
+                  <span>
+                    <em>{label}</em>
+                    <strong>{picks[k].name}</strong>
+                    <b>{formatINR(picks[k].price)}</b>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -308,7 +315,7 @@ export function Hero({ products, onOpen, onShop, storeInfo, ready }) {
 /*  Big ticker                                                         */
 /* ------------------------------------------------------------------ */
 export function Ticker() {
-  const words = ['Rings', 'Earrings', 'Chains', 'Bangles', 'Bracelets', 'Crystal', 'Gold finish'];
+  const words = ['Rings', 'Earrings', 'Chains', 'Bangles', 'Bracelets', 'Crystal', 'Gold look'];
   const row = (k) => (
     <div className="ticker-row" key={k} aria-hidden={k === 'b'}>
       {words.map((w, i) => (<span key={w}>{w}<Sparkles size={22} /></span>))}
@@ -355,7 +362,7 @@ export function CategoryTiles({ products, onPick }) {
           <Reveal key={t.cat} delay={i * 90} variant="scale">
             <button className="tile" onClick={() => onPick(t.cat)} aria-label={`Shop ${label[t.cat]}`}>
               <span className="tile-media">
-                {t.cover && <Img src={t.cover.image} alt={`${label[t.cat]} from Arwa 53`} />}
+                {t.cover && <Img src={thumbOf(t.cover.image)} srcSet={imgSet(t.cover.image)} sizes="(max-width: 700px) 50vw, 25vw" alt={`${label[t.cat]} from Arwa53`} />}
                 <span className="tile-shade" />
               </span>
               <span className="tile-body">
@@ -410,7 +417,7 @@ export function ProductCard({ product, onOpen, wished, onWish, storeInfo, index 
       >
         <div className="pcard-media">
           {product.image
-            ? <Img src={product.image} alt={product.name} />
+            ? <Img src={thumbOf(product.image)} srcSet={imgSet(product.image)} sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw" alt={product.name} />
             : <div className="pcard-empty"><Gem size={34} /></div>}
           <span className="pcard-spot" />
           {product.badge && product.badge !== 'None' && <span className="badge">{product.badge}</span>}
@@ -666,7 +673,7 @@ export function Lookbook() {
   return (
     <section className="lookbook" id="lookbook">
       <div className="lookbook-glow" aria-hidden="true" />
-      <SectionHead light eyebrow="The lookbook" title="See it" accent="shimmer" text="Light moves differently on gold. Watch the collection come alive." />
+      <SectionHead light eyebrow="The lookbook" title="See it" accent="shimmer" text="Watch the collection catch the light." />
       <div className="reels">
         {order.map((s, i) => (
           <Reveal key={s} delay={i * 80} variant="up" className="reel-wrap"><Reel src={s} i={i} /></Reveal>
@@ -682,13 +689,13 @@ export function Lookbook() {
 export function Promise({ productCount, storeInfo }) {
   const cards = [
     { icon: Gem, t: 'Try before you decide', d: 'Visit our Banswara boutique and try on any piece with a styling hand.' },
-    { icon: Ruler, t: 'Resizing & custom orders', d: 'Need a different fit or a special design? Tell us and we will make it work.' },
+    { icon: Sparkles, t: 'Honest about what it is', d: 'Artificial jewellery that looks like gold — priced for everyday wear, never passed off as real gold.' },
     { icon: Gift, t: 'Gift-ready packaging', d: 'Every piece can be wrapped beautifully for birthdays, weddings and special days.' },
     { icon: MessageCircle, t: 'Chat-first service', d: 'Message us on WhatsApp for availability, photos and styling advice.' },
   ];
   return (
     <section className="block promise" id="promise">
-      <SectionHead eyebrow="Our promise" title="Luxury feeling," accent="friendly prices" text="We keep the experience of a boutique and the price of an everyday treat." />
+      <SectionHead eyebrow="Our promise" title="Gold look," accent="friendly prices" text="Artificial jewellery with the look of gold, in a boutique setting, at the price of an everyday treat." />
 
       <div className="stats">
         <Reveal className="stat"><b><CountUp to={productCount} suffix="+" /></b><span>Designs in the collection</span></Reveal>
@@ -717,10 +724,10 @@ export function Promise({ productCount, storeInfo }) {
 }
 
 const FAQS = [
-  { q: 'Is this real gold?', a: 'Our pieces are designer fashion jewellery with a rich gold finish and crystal stonework — made to look luxurious at an everyday price.' },
+  { q: 'Is this real gold?', a: 'No. Everything we sell is artificial (imitation) jewellery. It is made to look like gold, with sparkling crystal stones, at an everyday price.' },
   { q: 'How do I order a piece?', a: 'Tap the WhatsApp button on any design (or save several and send your whole wishlist). We confirm availability, and you can visit the store to try it on.' },
   { q: 'Can I try pieces before buying?', a: 'Yes. Drop into the boutique in Najmi Bagh, Nai Abadi, Banswara — try on anything you like with our team.' },
-  { q: 'Do you do resizing or custom orders?', a: 'Yes, we can help with resizing and special requests. Message us with what you have in mind.' },
+  { q: 'Do you take custom orders or do resizing?', a: 'No — we do not offer custom orders or resizing. Every piece is sold as you see it, so please try it on in the store first.' },
 ];
 
 export function FAQ() {
@@ -815,11 +822,11 @@ export function Footer({ storeInfo, onAdmin, onPick }) {
   const year = new Date().getFullYear();
   return (
     <footer className="footer">
-      <div className="footer-mega" aria-hidden="true">Arwa 53</div>
+      <div className="footer-mega" aria-hidden="true">Arwa53</div>
       <div className="footer-inner">
         <div className="footer-brand">
           <span className="brand-seal big"><img src={LOGO_SRC} alt="Arwa 53 Collection logo" width="72" height="72" loading="lazy" /></span>
-          <p>Designer gold-finish jewellery, handpicked in Banswara. Made to be worn, gifted and remembered.</p>
+          <p>Artificial jewellery with a gold look, handpicked in Banswara. Made to be worn, gifted and remembered.</p>
           <a className="btn btn-gold btn-sm" href={storeInfo.whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> WhatsApp us</a>
         </div>
 
@@ -846,7 +853,7 @@ export function Footer({ storeInfo, onAdmin, onPick }) {
       <div className="footer-maker">
         <div>
           <strong>Loved this website? Want one for your business?</strong>
-          <span>Designed &amp; built by Mufaddal KT — fast, beautiful websites for local brands.</span>
+          <span>Designed &amp; built by Mufaddal Mustansir Gheewala — fast, beautiful websites for local brands.</span>
         </div>
         <div className="footer-maker-btns">
           <a className="btn btn-gold btn-sm" href="https://wa.me/918619338794?text=Hello%20Mufaddal%2C%20I%20saw%20the%20Arwa%2053%20Collection%20website%20and%20loved%20it!%20I%20would%20like%20to%20inquire%20about%20building%20a%20website%20for%20my%20business." target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> WhatsApp</a>
@@ -856,7 +863,7 @@ export function Footer({ storeInfo, onAdmin, onPick }) {
 
       <div className="footer-bottom">
         <span>© {year} Arwa 53 Collection · All rights reserved.</span>
-        <span className="credit">Website by <b>Mufaddal KT</b></span>
+        <span className="credit">Designed &amp; built by <b>Mufaddal Mustansir Gheewala</b></span>
         <button onClick={onAdmin} className="staff-btn" title="Staff portal (Ctrl+Shift+A)"><Lock size={11} /> Staff login</button>
       </div>
     </footer>

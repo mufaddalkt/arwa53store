@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Heart, MessageCircle, Share2, Trash2, Search, ArrowRight, Gem, MapPin, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Img } from './ui.jsx';
-import { formatINR, waLink, pieceUrl, storeStatus } from './data.js';
+import { formatINR, waLink, pieceUrl, storeStatus, thumbOf } from './data.js';
 
 function useLock(active) {
   useEffect(() => {
@@ -105,8 +105,8 @@ export function ProductModal({ product, products, onClose, onOpen, wished, onWis
           <p className="modal-desc">{product.desc}</p>
 
           <ul className="chips">
-            <li><Gem size={14} /> Gold finish</li>
-            <li><Gem size={14} /> Crystal stonework</li>
+            <li><Gem size={14} /> Artificial jewellery</li>
+            <li><Gem size={14} /> Gold-look finish</li>
             <li><Check size={14} /> Try on in store</li>
           </ul>
 
@@ -135,7 +135,7 @@ export function ProductModal({ product, products, onClose, onOpen, wished, onWis
               <div className="related-row">
                 {related.map((r) => (
                   <button key={r.id} onClick={() => onOpen(r)} aria-label={r.name}>
-                    <Img src={r.image} alt={r.name} />
+                    <Img src={thumbOf(r.image)} alt={r.name} />
                     <span>{formatINR(r.price)}</span>
                   </button>
                 ))}
@@ -183,7 +183,7 @@ export function WishlistDrawer({ open, onClose, products, wishlist, onWish, onOp
           ) : items.map((p) => (
             <div className="drawer-item" key={p.id}>
               <button className="drawer-thumb" onClick={() => { onClose(); onOpen(p); }} aria-label={`View ${p.name}`}>
-                <Img src={p.image} alt={p.name} />
+                <Img src={thumbOf(p.image)} alt={p.name} />
               </button>
               <div className="drawer-info">
                 <small>{p.category === 'Bracelets' ? 'Bangles' : p.category}</small>
@@ -264,7 +264,7 @@ export function SearchOverlay({ open, onClose, products, onOpen, onCategory }) {
             {results.map((p) => (
               <li key={p.id}>
                 <button onClick={() => { onClose(); onOpen(p); }}>
-                  <Img src={p.image} alt="" />
+                  <Img src={thumbOf(p.image)} alt="" />
                   <span><b>{p.name}</b><small>{p.category === 'Bracelets' ? 'Bangles' : p.category}</small></span>
                   <em>{formatINR(p.price)}</em>
                 </button>
