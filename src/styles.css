@@ -329,7 +329,9 @@ body { margin: 0; background: var(--velvet) url(../media/velvet.webp); color: va
   .cell-foot h3 { font-size: 15px; }
   .stamp { width: 22px; height: 22px; right: 8px; top: 8px; }
   .velvet-tray { min-height: 0; padding: 8px; gap: 7px; }
-  .maker { flex-direction: column; align-items: flex-start; }
+  .foot { grid-template-columns: minmax(0, 1fr); }
+  .maker { flex-direction: column; align-items: flex-start; padding: 20px; }
+  .maker > div:last-child { flex-wrap: wrap; }
   .foot .wordmark b { font-size: 24vw; }
   .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .view { display: block; }
