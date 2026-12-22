@@ -15,6 +15,7 @@ await build({
   outfile: 'assets/app.js',
   loader: { '.js': 'jsx' },
   define: { 'process.env.NODE_ENV': '"production"' },
+  external: ['*.webp'],
   legalComments: 'none',
   logLevel: 'info',
 });

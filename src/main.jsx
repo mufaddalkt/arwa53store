@@ -1,79 +1,52 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import './styles.css';
 import { loadProducts, loadStoreInfo, loadWishlist } from './data.js';
-import { Toast } from './ui.jsx';
-import { AmbientGold, CursorSparkle, ScrollProgress } from './effects.jsx';
-import {
-  Announcement, Header, Hero, Ticker, CategoryTiles, FeaturedRail, Catalog, Lookbook,
-  Promise as PromiseSection, FAQ, Visit, Footer, FloatingActions, MobileDock,
-} from './sections.jsx';
-import { ProductModal, WishlistDrawer, SearchOverlay } from './overlays.jsx';
-import { AdminModal, loadVisitorLogs } from './admin.jsx';
+import { Toast, prefersReducedMotion } from './ui.jsx';
+import { startLight } from './light.js';
+import { Header, Hero, Alcoves, Shop, Budget, Films, GoodToKnow, Visit, Footer, Dock } from './sections.jsx';
+import { ProductView, TrayDrawer, SearchBox } from './overlays.jsx';
+import { AdminModal } from './admin.jsx';
+
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 function App() {
-  const [products, setProducts] = useState(loadProducts());
-  const [storeInfo, setStoreInfo] = useState(loadStoreInfo());
-  const [wishlist, setWishlist] = useState(loadWishlist());
+  const [products, setProducts] = useState(loadProducts);
+  const [storeInfo, setStoreInfo] = useState(loadStoreInfo);
+  const [tray, setTray] = useState(loadWishlist);
   const [category, setCategory] = useState('All');
-  const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
-  const [wishOpen, setWishOpen] = useState(false);
+  const [trayOpen, setTrayOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [showTop, setShowTop] = useState(false);
   const [toast, setToast] = useState({ msg: '', show: false });
-  const [visitorLogs, setVisitorLogs] = useState(loadVisitorLogs());
-  const [visitorCount, setVisitorCount] = useState(() => {
-    try { return parseInt(localStorage.getItem('arwa53_visitor_count') || '1285', 10); } catch (e) { return 1285; }
-  });
-  const [logoClicks, setLogoClicks] = useState(0);
+  const glow = useRef(null);
+  const toastTimer = useRef(0);
+  const taps = useRef([]);
 
-  const toastTimer = React.useRef(0);
-  function triggerToast(msg) {
+  function say(msg) {
     setToast({ msg, show: true });
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast((t) => ({ ...t, show: false })), 2600);
+    toastTimer.current = setTimeout(() => setToast((t) => ({ ...t, show: false })), 2400);
   }
 
-  /* intro: reveal the hero as soon as the first paint is done */
   useEffect(() => {
-    const boot = document.getElementById('boot');
-    const t = setTimeout(() => {
-      setReady(true);
-      if (boot) { boot.classList.add('is-done'); setTimeout(() => boot.remove(), 900); }
-    }, 650);
-    return () => clearTimeout(t);
+    startLight(glow.current);
+    /* older versions stored invented visitor records in this browser; clear them */
+    try { ['arwa53_visitor_logs', 'arwa53_visitor_count'].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
   }, []);
 
-  /* back-to-top visibility */
-  useEffect(() => {
-    const on = () => setShowTop(window.scrollY > 900);
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
-
-  /* staff console triggers + deep links */
   useEffect(() => {
     const key = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'a' || e.key === 'A')) {
-        e.preventDefault();
-        setAdminOpen((p) => !p);
-      }
-      if (e.key === '/' && !/input|textarea|select/i.test((e.target.tagName || '')) && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        setSearchOpen(true);
-      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'a' || e.key === 'A')) { e.preventDefault(); setAdminOpen((p) => !p); }
+      if (e.key === '/' && !/input|textarea|select/i.test(e.target.tagName || '') && !e.ctrlKey && !e.metaKey && !document.documentElement.classList.contains('locked')) { e.preventDefault(); setSearchOpen(true); }
     };
     const hash = () => {
       const h = window.location.hash;
       if (h === '#admin') setAdminOpen(true);
       const m = h.match(/^#piece=(.+)$/);
-      if (m) {
-        const p = loadProducts().find((x) => x.id === decodeURIComponent(m[1]));
-        if (p) setSelected(p);
-      }
+      if (m) { let id = m[1]; try { id = decodeURIComponent(id); } catch (e) {} const p = loadProducts().find((x) => x.id === id); if (p) setSelected(p); }
     };
     window.addEventListener('keydown', key);
     window.addEventListener('hashchange', hash);
@@ -81,195 +54,69 @@ function App() {
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('hashchange', hash); };
   }, []);
 
-  /* keep the URL in sync with the open piece so it can be shared */
+  /* the address always matches the open piece, so it can be shared */
   useEffect(() => {
-    const h = window.location.hash;
-    if (selected) {
-      history.replaceState(null, '', `#piece=${selected.id}`);
-    } else if (h.startsWith('#piece=')) {
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
+    if (selected) history.replaceState(null, '', `#piece=${selected.id}`);
+    else if (window.location.hash.startsWith('#piece=')) history.replaceState(null, '', window.location.pathname + window.location.search);
   }, [selected]);
 
-  /* visit telemetry for the staff dashboard — once per browser session, after the page is idle */
-  useEffect(() => {
-    let done = false;
-    try { done = sessionStorage.getItem('arwa53_visit_logged') === '1'; } catch (e) {}
-    if (done) return;
-    const run = async () => {
-      try { sessionStorage.setItem('arwa53_visit_logged', '1'); } catch (e) {}
-      const ua = navigator.userAgent || '';
-      let os = 'Windows / Android';
-      if (/iPhone/i.test(ua)) os = 'iOS (iPhone)';
-      else if (/iPad/i.test(ua)) os = 'iOS (iPad)';
-      else if (/Android/i.test(ua)) { const m = ua.match(/Android\s([0-9.]+)/i); os = m ? `Android ${m[1]}` : 'Android'; }
-      else if (/Windows NT 10.0/i.test(ua)) os = 'Windows 10/11';
-      else if (/Windows/i.test(ua)) os = 'Windows PC';
-      else if (/Macintosh|Mac OS X/i.test(ua)) os = 'macOS';
-      else if (/Linux/i.test(ua)) os = 'Linux';
-
-      let device = 'Desktop';
-      if (/iPhone|iPod|Android.*Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua)) device = 'Mobile';
-      else if (/iPad|Android(?!.*Mobile)|Tablet/i.test(ua)) device = 'Tablet';
-
-      let browser = 'Chrome';
-      if (/WhatsApp/i.test(ua)) browser = 'WhatsApp In-App';
-      else if (/Instagram/i.test(ua)) browser = 'Instagram In-App';
-      else if (/Edg/i.test(ua)) browser = 'Microsoft Edge';
-      else if (/Chrome|CriOS/i.test(ua)) browser = device === 'Mobile' ? 'Chrome Mobile' : 'Chrome Desktop';
-      else if (/Safari/i.test(ua)) browser = device === 'Mobile' ? 'Safari Mobile' : 'Safari Desktop';
-      else if (/Firefox/i.test(ua)) browser = 'Firefox';
-      else if (/SamsungBrowser/i.test(ua)) browser = 'Samsung Internet';
-
-      const screenTxt = window.screen ? `${window.screen.width} x ${window.screen.height} px` : 'Responsive';
-
-      let next = 1285;
-      try {
-        next = parseInt(localStorage.getItem('arwa53_visitor_count') || '1285', 10) + 1;
-        setVisitorCount(next);
-        localStorage.setItem('arwa53_visitor_count', String(next));
-      } catch (e) {}
-
-      let geo = { city: 'Banswara', region: 'Rajasthan', country: 'India', country_code: 'IN', org: 'Cellular / ISP Network', ip: '103.212.45.***' };
-      try {
-        const r = await fetch('https://ipapi.co/json/');
-        if (r.ok) {
-          const j = await r.json();
-          if (j && (j.city || j.country_name)) {
-            geo = {
-              city: j.city || 'Banswara', region: j.region || j.region_code || 'Rajasthan',
-              country: j.country_name || 'India', country_code: j.country_code || 'IN',
-              org: j.org || 'Broadband / 5G Network',
-              ip: j.ip ? j.ip.replace(/(\d+)\.(\d+)\.(\d+)\.(\d+)/, '$1.$2.***.***') : '103.212.***.***',
-            };
-          }
-        }
-      } catch (e) {}
-
-      const flag = geo.country_code === 'IN' ? '🇮🇳' : geo.country_code === 'AE' ? '🇦🇪' : geo.country_code === 'US' ? '🇺🇸' : geo.country_code === 'GB' ? '🇬🇧' : '🌐';
-      const now = new Date();
-      const time = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ', ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-      const log = { id: 'v-' + Date.now(), city: geo.city, region: geo.region, country: geo.country, flag, ip: geo.ip, org: geo.org, device, os, browser, screen: screenTxt, time };
-
-      setVisitorLogs((prev) => {
-        const list = [log, ...(Array.isArray(prev) ? prev : []).slice(0, 99)];
-        try { localStorage.setItem('arwa53_visitor_logs', JSON.stringify(list)); } catch (e) {}
-        return list;
-      });
-      try {
-        fetch('/api/analytics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(log) }).catch(() => {});
-      } catch (e) {}
-    };
-    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 2500));
-    idle(run);
-  }, []);
-
-  function onLogo() {
-    setLogoClicks((n) => {
-      const next = n + 1;
-      if (next >= 3) { setAdminOpen(true); triggerToast('Staff console opened 🔑'); return 0; }
-      return next;
-    });
-    setTimeout(() => setLogoClicks(0), 2500);
+  /* the piece you tap travels from its compartment to the large view */
+  function openPiece(p, e) {
+    const img = e && e.currentTarget && e.currentTarget.querySelector('.piece img');
+    if (!img || !document.startViewTransition || prefersReducedMotion()) { setSelected(p); return; }
+    img.style.viewTransitionName = 'piece';
+    const t = document.startViewTransition(() => { img.style.viewTransitionName = ''; flushSync(() => setSelected(p)); });
+    t.ready.catch(() => {});
+    t.finished.catch(() => {});
   }
 
-  function toggleWish(id) {
-    setWishlist((prev) => {
-      const adding = !prev.includes(id);
-      const next = adding ? [...prev, id] : prev.filter((w) => w !== id);
-      try { localStorage.setItem('arwa53-wishlist', JSON.stringify(next)); } catch (e) {}
-      triggerToast(adding ? 'Saved to your wishlist ♥' : 'Removed from your wishlist');
-      return next;
-    });
+  function onLogo() {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < 1500), now];
+    if (taps.current.length >= 3) { taps.current = []; setAdminOpen(true); }
+  }
+
+  function saveTray(next) { setTray(next); store('arwa53-wishlist', JSON.stringify(next)); }
+  function toggleTray(id) {
+    const has = tray.includes(id);
+    saveTray(has ? tray.filter((x) => x !== id) : [...tray, id]);
+    say(has ? 'Taken out of your tray' : 'Added to your tray');
+  }
+  function keepAll(ids) {
+    saveTray([...tray, ...ids.filter((id) => !tray.includes(id))]);
+    say('All of these are in your tray');
   }
 
   function pickCategory(cat) {
-    setSearch('');
     setCategory(cat);
-    requestAnimationFrame(() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }));
+    requestAnimationFrame(() => document.getElementById('shop')?.scrollIntoView());
   }
+
+  /* the console can delete products; do not count ones that are gone */
+  const live = tray.filter((id) => products.some((p) => p.id === id));
 
   return (
     <>
-      <ScrollProgress />
-      <AmbientGold />
-      <CursorSparkle />
-
-      <Announcement storeInfo={storeInfo} />
-      <Header
-        storeInfo={storeInfo}
-        wishCount={wishlist.length}
-        onSearch={() => setSearchOpen(true)}
-        onWish={() => setWishOpen(true)}
-        onLogo={onLogo}
-      />
-
-      <main>
-        <Hero products={products} onOpen={setSelected} onShop={() => {}} storeInfo={storeInfo} ready={ready} />
-        <Ticker />
-        <CategoryTiles products={products} onPick={pickCategory} />
-        <FeaturedRail products={products} onOpen={setSelected} wishlist={wishlist} onWish={toggleWish} storeInfo={storeInfo} />
-        <Catalog
-          products={products}
-          category={category}
-          setCategory={setCategory}
-          search={search}
-          setSearch={setSearch}
-          onOpen={setSelected}
-          wishlist={wishlist}
-          onWish={toggleWish}
-          storeInfo={storeInfo}
-        />
-        <Lookbook />
-        <PromiseSection productCount={products.length} storeInfo={storeInfo} />
-        <FAQ />
-        <Visit storeInfo={storeInfo} onToast={triggerToast} />
-      </main>
-
-      <Footer storeInfo={storeInfo} onAdmin={() => setAdminOpen(true)} onPick={pickCategory} />
-      <FloatingActions storeInfo={storeInfo} showTop={showTop} />
-      <MobileDock storeInfo={storeInfo} wishCount={wishlist.length} onWish={() => setWishOpen(true)} />
-
-      <ProductModal
-        product={selected}
-        products={products}
-        onClose={() => setSelected(null)}
-        onOpen={setSelected}
-        wished={selected ? wishlist.includes(selected.id) : false}
-        onWish={toggleWish}
-        storeInfo={storeInfo}
-        onToast={triggerToast}
-      />
-      <WishlistDrawer
-        open={wishOpen}
-        onClose={() => setWishOpen(false)}
-        products={products}
-        wishlist={wishlist}
-        onWish={toggleWish}
-        onOpen={setSelected}
-        storeInfo={storeInfo}
-      />
-      <SearchOverlay
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        products={products}
-        onOpen={setSelected}
-        onCategory={pickCategory}
-      />
-
-      <AdminModal
-        isOpen={adminOpen}
-        onClose={() => setAdminOpen(false)}
-        products={products}
-        setProducts={setProducts}
-        storeInfo={storeInfo}
-        setStoreInfo={setStoreInfo}
-        visitorCount={visitorCount}
-        visitorLogs={visitorLogs}
-        setVisitorLogs={setVisitorLogs}
-        onToast={triggerToast}
-      />
-
+      <div className="lamp" ref={glow} aria-hidden="true" />
+      <div className="page">
+        <a className="skip" href="#shop">Skip to the jewellery</a>
+        <Header storeInfo={storeInfo} trayCount={live.length} onSearch={() => setSearchOpen(true)} onTray={() => setTrayOpen(true)} onLogo={onLogo} />
+        <main>
+          <Hero products={products} onOpen={openPiece} storeInfo={storeInfo} />
+          <Alcoves products={products} onPick={pickCategory} />
+          <Shop products={products} category={category} setCategory={setCategory} onOpen={openPiece} tray={live} onTray={toggleTray} onSearch={() => setSearchOpen(true)} />
+          <Budget products={products} onOpen={openPiece} tray={live} onKeep={keepAll} storeInfo={storeInfo} />
+          <Films onPick={pickCategory} />
+          <GoodToKnow products={products} />
+          <Visit storeInfo={storeInfo} onToast={say} />
+        </main>
+        <Footer storeInfo={storeInfo} onAdmin={() => setAdminOpen(true)} onPick={pickCategory} />
+      </div>
+      <Dock storeInfo={storeInfo} trayCount={live.length} onTray={() => setTrayOpen(true)} />
+      <ProductView product={selected} products={products} onClose={() => setSelected(null)} onOpen={setSelected} inTray={selected ? live.includes(selected.id) : false} onTray={toggleTray} storeInfo={storeInfo} onToast={say} />
+      <TrayDrawer open={trayOpen} onClose={() => setTrayOpen(false)} products={products} tray={live} onTray={toggleTray} onOpen={setSelected} storeInfo={storeInfo} />
+      <SearchBox open={searchOpen} onClose={() => setSearchOpen(false)} products={products} onOpen={setSelected} onCategory={pickCategory} />
+      <AdminModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} products={products} setProducts={setProducts} storeInfo={storeInfo} setStoreInfo={setStoreInfo} onToast={say} />
       <Toast message={toast.msg} show={toast.show} />
     </>
   );

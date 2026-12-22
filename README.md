@@ -5,30 +5,35 @@ Live at <https://arwa53.com> (Vercel, project `arwa53store`).
 
 ## What's on the site
 
-- Animated hero with a live "open now / closed" status, story-style showreel and floating product cards
-- Category tiles, a "most-loved" rail, and a filterable / sortable / searchable catalogue (59 pieces)
-- Product quick view with hover zoom, previous/next browsing, share links (`/#piece=ring_3`) and WhatsApp inquiry
-- Saved pieces drawer that sends the whole list to WhatsApp in one tap
-- Lookbook reels, "our promise" section, FAQ, and a visit section with map, hours, directions and call buttons
-- Mobile quick-action dock, scroll progress bar, gold-dust ambience (respects *reduce motion*)
-- Hidden staff console (see below), SEO metadata and `JewelryStore` structured data
+- **The light.** One lamp follows the cursor, a finger or the phone's tilt, and the stones in every piece flash as the angle changes (`src/light.js`)
+- Hero with the film mirror; nothing is ever placed over the films, and the pause control sits below them
+- Shop counter: filter, sort, search, and a `+` that puts a piece in the visitor's tray
+- Large view of each piece with the original shop photo, share link (`/#piece=ring_3`) and WhatsApp
+- "Shop by budget": lays out pieces that fit an amount
+- The tray: chosen pieces with a total, sent to WhatsApp in one tap
+- FAQ, opening hours with live open/closed status, map, and the hidden staff console
+
+Wording rule: this is artificial jewellery. Never write that anything is gold or a real gem. No resizing, no custom orders.
 
 ## Project layout
 
 ```
-index.html          page shell (SEO tags, intro loader) — loads assets/app.css + assets/app.js
-src/                source code (React + plain CSS)
-  data.js           brand tokens, store details, catalogue, helpers
-  sections.jsx      header, hero, tiles, catalogue, lookbook, promise, FAQ, visit, footer
-  overlays.jsx      product quick view, wishlist drawer, search
-  effects.jsx       scroll progress, gold dust, cursor sparkle
-  admin.jsx         hidden staff console
-  styles.css        design system (Tailwind is only used by the staff console)
+index.html          page shell (SEO tags), loads assets/app.css + assets/app.js
+src/data.js         store details, catalogue, helpers
+src/light.js        the lamp and the stone glints
+src/piece.jsx       draws one piece (cut-out + glints, or the shop photo)
+src/cutouts.json    which pieces have a cut-out, and where their stones are
+src/sections.jsx    page sections          src/overlays.jsx  large view, tray, search
+src/admin.jsx       staff console          src/styles.css    all styling
 assets/             BUILT files (committed so Vercel can serve them as-is)
-images/ media/      product photos (WebP/JPG), logo and icons
-api/                Vercel serverless functions (admin login, visit analytics)
-video1-5.mp4        showreel / lookbook videos
+cutouts/            jewellery with the background removed (900px and -sm 440px)
+images/ media/      shop photos, logo, velvet texture, films with posters
+api/admin.js        staff login
+video1-5.mp4        original films (the site uses the smaller ones in media/films)
 ```
+
+A piece without a cut-out, or whose photo was replaced, automatically shows its normal photo in a gold frame.
+Bangles 3, 11, 17, 32 and 33 have no cut-out because the background could not be removed without losing part of the piece.
 
 ## Working on the site
 

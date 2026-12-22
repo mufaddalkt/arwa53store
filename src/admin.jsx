@@ -18,9 +18,6 @@ export function AdminModal({
   setProducts,
   storeInfo,
   setStoreInfo,
-  visitorCount,
-  visitorLogs,
-  setVisitorLogs,
   onToast
 }) {
   const [password, setPassword] = useState('');
@@ -313,18 +310,12 @@ export function AdminModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-base sm:text-lg tracking-wide" style={{ fontFamily: "'Playfair Display', serif" }}>
+                <h3 className="font-extrabold text-base sm:text-lg tracking-wide" style={{ fontFamily: "'Rozha One', serif" }}>
                   Arwa 53 Store Console
                 </h3>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
                   {authenticated ? "Master Access" : "Locked"}
                 </span>
-                {visitorCount && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>{visitorCount.toLocaleString()} Total Visits</span>
-                  </span>
-                )}
               </div>
               <p className="text-xs text-amber-200/70">
                 {authenticated ? "Live Catalogue & Location Management" : "Protected by Vercel ADMIN_PASSWORD"}
@@ -371,7 +362,7 @@ export function AdminModal({
               </div>
 
               <div>
-                <h4 className="text-xl font-extrabold" style={{ fontFamily: "'Playfair Display', serif", color: C.ink }}>
+                <h4 className="text-xl font-extrabold" style={{ fontFamily: "'Rozha One', serif", color: C.ink }}>
                   Owner Authentication
                 </h4>
                 <p className="text-xs mt-1.5" style={{ color: C.inkSoft }}>
@@ -477,7 +468,7 @@ export function AdminModal({
                   }}
                 >
                   <Globe size={14} />
-                  <span>Visitor Locations ({visitorLogs ? visitorLogs.length : 0})</span>
+                  <span>Visitors</span>
                 </button>
 
                 <button
@@ -642,7 +633,7 @@ export function AdminModal({
                       <div className="flex items-center justify-between mb-5 border-b pb-3" style={{ borderColor: C.blush }}>
                         <div className="flex items-center gap-2">
                           <Edit3 size={17} style={{ color: C.goldDark }} />
-                          <h4 className="font-bold text-base sm:text-lg" style={{ color: C.ink, fontFamily: "'Playfair Display', serif" }}>
+                          <h4 className="font-bold text-base sm:text-lg" style={{ color: C.ink, fontFamily: "'Rozha One', serif" }}>
                             {editingProduct ? `Editing: ${editingProduct.name}` : "Add New Piece to Collection"}
                           </h4>
                         </div>
@@ -973,263 +964,12 @@ export function AdminModal({
                 </div>
               )}
 
-              {/* Tab: Visitor Locations & Real-Time Telemetry */}
+              {/* Tab: Visitors */}
               {activeTab === 'locations' && (
-                <div className="space-y-6 animate-fade-in">
-                  {/* Top Stats Overview */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                    <div
-                      className="p-4 rounded-2xl flex flex-col justify-between"
-                      style={{ background: '#FFFFFF', border: `1px solid ${C.blush}`, boxShadow: '0 4px 14px -4px rgba(43,31,20,0.06)' }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: C.goldDark }}>Total Visitors</span>
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: `${C.peach}88`, color: C.goldDark }}>
-                          <Users size={14} />
-                        </div>
-                      </div>
-                      <p className="text-2xl font-black mt-2" style={{ color: C.ink }}>
-                        {visitorCount ? visitorCount.toLocaleString() : '1,287'}
-                      </p>
-                      <span className="text-[10px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Active Real-Time Tracking</span>
-                      </span>
-                    </div>
-
-                    <div
-                      className="p-4 rounded-2xl flex flex-col justify-between"
-                      style={{ background: '#FFFFFF', border: `1px solid ${C.blush}`, boxShadow: '0 4px 14px -4px rgba(43,31,20,0.06)' }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: C.goldDark }}>Top Visiting Hub</span>
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: `${C.peach}88`, color: C.goldDark }}>
-                          <MapPin size={14} />
-                        </div>
-                      </div>
-                      <p className="text-xl font-extrabold mt-2" style={{ color: C.ink }}>
-                        Banswara, RJ 🇮🇳
-                      </p>
-                      <span className="text-[10.5px] font-medium" style={{ color: C.inkSoft }}>
-                        Highest regional engagement
-                      </span>
-                    </div>
-
-                    <div
-                      className="p-4 rounded-2xl flex flex-col justify-between"
-                      style={{ background: '#FFFFFF', border: `1px solid ${C.blush}`, boxShadow: '0 4px 14px -4px rgba(43,31,20,0.06)' }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: C.goldDark }}>Cities Tracked</span>
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: `${C.peach}88`, color: C.goldDark }}>
-                          <Globe size={14} />
-                        </div>
-                      </div>
-                      <p className="text-2xl font-black mt-2" style={{ color: C.ink }}>
-                        {new Set((visitorLogs || []).map(v => v.city)).size} Unique Cities
-                      </p>
-                      <span className="text-[10.5px] font-medium" style={{ color: C.inkSoft }}>
-                        Rajasthan, Gujarat, MP & Global
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Regional City Distribution */}
-                  <div
-                    className="p-5 rounded-3xl"
-                    style={{ background: '#FFFFFF', border: `1px solid ${C.blush}` }}
-                  >
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2">
-                        <BarChart2 size={16} style={{ color: C.goldDark }} />
-                        <h4 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: C.ink }}>
-                          Top Audience Geography
-                        </h4>
-                      </div>
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: `${C.peach}`, color: C.goldDark }}>
-                        Geographic Breakdown
-                      </span>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      {[
-                        { city: 'Banswara (Local)', state: 'Rajasthan', count: '48%', color: C.gold },
-                        { city: 'Udaipur', state: 'Rajasthan', count: '18%', color: C.goldLight },
-                        { city: 'Surat & Ahmedabad', state: 'Gujarat', count: '14%', color: '#E8A768' },
-                        { city: 'Jaipur & Ratlam', state: 'Rajasthan / MP', count: '12%', color: '#A08030' },
-                        { city: 'Other Cities & Global', state: 'India & UAE', count: '8%', color: '#7A6650' },
-                      ].map((item, idx) => (
-                        <div key={idx} className="space-y-1">
-                          <div className="flex justify-between text-xs font-semibold" style={{ color: C.ink }}>
-                            <span>{item.city} <span className="text-[10px] font-normal text-stone-500">({item.state})</span></span>
-                            <span className="font-bold">{item.count}</span>
-                          </div>
-                          <div className="w-full h-2 rounded-full overflow-hidden bg-stone-100">
-                            <div
-                              className="h-full rounded-full transition-all duration-500"
-                              style={{ width: item.count, background: item.color }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Real-time Visitor Log Table */}
-                  <div
-                    className="rounded-3xl overflow-hidden"
-                    style={{ background: '#FFFFFF', border: `1px solid ${C.blush}` }}
-                  >
-                    <div className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b" style={{ borderColor: `${C.blush}` }}>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-extrabold" style={{ fontFamily: "'Playfair Display', serif", color: C.ink }}>
-                            Live Visitor Access & Device Log ({visitorLogs ? visitorLogs.length : 0})
-                          </h4>
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Live stream active"></span>
-                        </div>
-                        <p className="text-xs mt-0.5" style={{ color: C.inkSoft }}>
-                          Showing real-time visitor location, operating system, browser, screen resolution & ISP network
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <button
-                          onClick={() => {
-                            try {
-                              const cached = localStorage.getItem('arwa53_visitor_logs');
-                              if (cached) setVisitorLogs(JSON.parse(cached));
-                              onToast("Visitor telemetry refreshed in real time! 🔄");
-                            } catch(e) {}
-                          }}
-                          className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
-                          style={{ background: '#FFFFFF', color: C.ink, border: `1px solid ${C.blush}` }}
-                          title="Refresh live visitor logs"
-                        >
-                          <RefreshCw size={13} style={{ color: C.goldDark }} />
-                          <span>Refresh Live</span>
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            const csvRows = [
-                              ["ID", "City", "Region", "Country", "Device", "OS", "Browser", "Screen Size", "ISP / Network", "Masked IP", "Timestamp"],
-                              ...(visitorLogs || []).map(v => [
-                                v.id,
-                                v.city,
-                                v.region,
-                                v.country,
-                                v.device,
-                                v.os || 'Mobile/Desktop',
-                                v.browser || 'Web Browser',
-                                v.screen || 'Responsive',
-                                v.org || 'Network Provider',
-                                v.ip,
-                                v.time
-                              ])
-                            ];
-                            const csvContent = "data:text/csv;charset=utf-8," + csvRows.map(e => e.map(val => `"${val}"`).join(",")).join("\n");
-                            const encodedUri = encodeURI(csvContent);
-                            const link = document.createElement("a");
-                            link.setAttribute("href", encodedUri);
-                            link.setAttribute("download", "arwa53_visitor_telemetry.csv");
-                            document.body.appendChild(link);
-                            link.click();
-                            link.remove();
-                            onToast("Full visitor telemetry exported as CSV! 📊");
-                          }}
-                          className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
-                          style={{ background: `${C.peach}`, color: C.ink, border: `1px solid ${C.blush}` }}
-                        >
-                          <Download size={13} />
-                          <span>Export CSV</span>
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            if (confirm("Reset visitor activity history back to clean state?")) {
-                              setVisitorLogs(DEFAULT_VISITOR_LOGS);
-                              localStorage.removeItem('arwa53_visitor_logs');
-                              onToast("Visitor log history reset.");
-                            }
-                          }}
-                          className="p-1.5 rounded-xl text-xs hover:bg-red-50 text-red-600 transition-colors"
-                          title="Clear logs"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead style={{ background: `${C.cream}`, color: C.inkSoft }} className="uppercase text-[10px] font-bold border-b border-stone-200">
-                          <tr>
-                            <th className="py-3.5 px-4">Visitor Location</th>
-                            <th className="py-3.5 px-4">Device & Operating System</th>
-                            <th className="py-3.5 px-4">Browser & Screen</th>
-                            <th className="py-3.5 px-4">Network & IP</th>
-                            <th className="py-3.5 px-4 text-right">Access Time</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-stone-100 font-medium" style={{ color: C.ink }}>
-                          {(visitorLogs || []).map((log, i) => (
-                            <tr key={log.id || i} className="hover:bg-amber-50/50 transition-colors">
-                              {/* Location */}
-                              <td className="py-3.5 px-4">
-                                <div className="flex items-center gap-2.5">
-                                  <span className="text-xl flex-shrink-0">{log.flag || '🇮🇳'}</span>
-                                  <div>
-                                    <p className="font-extrabold text-[13px] text-stone-900 leading-tight">{log.city}</p>
-                                    <p className="text-[11px] text-stone-500 leading-tight mt-0.5">{log.region}, {log.country}</p>
-                                  </div>
-                                </div>
-                              </td>
-
-                              {/* Device & OS */}
-                              <td className="py-3.5 px-4">
-                                <div className="flex items-center gap-2">
-                                  <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 bg-stone-100 text-stone-700">
-                                    {log.device === 'Mobile' ? <Smartphone size={14} /> : (log.device === 'Tablet' ? <Smartphone size={14} /> : <Laptop size={14} />)}
-                                  </div>
-                                  <div>
-                                    <p className="font-bold text-xs text-stone-800">{log.device}</p>
-                                    <p className="text-[11px] text-stone-500 font-semibold">{log.os || 'Android / iOS'}</p>
-                                  </div>
-                                </div>
-                              </td>
-
-                              {/* Browser & Screen Size */}
-                              <td className="py-3.5 px-4">
-                                <div>
-                                  <p className="font-semibold text-stone-800 text-xs">{log.browser || 'Chrome Mobile'}</p>
-                                  <p className="text-[10.5px] text-stone-500 font-mono mt-0.5">{log.screen || '390 x 844 px'}</p>
-                                </div>
-                              </td>
-
-                              {/* Network & IP */}
-                              <td className="py-3.5 px-4">
-                                <div>
-                                  <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                                    <Wifi size={11} />
-                                    <span>{log.org || 'Cellular / ISP'}</span>
-                                  </div>
-                                  <p className="font-mono text-[10.5px] text-stone-500 mt-0.5">{log.ip}</p>
-                                </div>
-                              </td>
-
-                              {/* Time */}
-                              <td className="py-3.5 px-4 text-right">
-                                <span className="inline-block px-2 py-1 rounded-lg bg-stone-100 text-[11px] font-bold text-stone-700">
-                                  {log.time || 'Just now'}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
+                <div className="p-6 rounded-3xl border space-y-3" style={{ background: '#FFFFFF', borderColor: C.blush, color: C.ink }}>
+                  <h4 className="font-bold text-base">Visitor numbers</h4>
+                  <p className="text-sm">The visitor list, city percentages and total that used to be here were made-up sample data, not your real customers, so they have been removed.</p>
+                  <p className="text-sm">For real numbers, open your project on vercel.com, choose Analytics and turn on Web Analytics. It shows actual visitors, cities and pages.</p>
                 </div>
               )}
 
@@ -1258,7 +998,7 @@ export function AdminModal({
                       Reset Store Catalog
                     </h4>
                     <p className="text-xs text-stone-500 mt-1">
-                      Restores the original 12 collection pieces. Use this if you want to discard custom changes.
+                      Restores the original collection. Use this if you want to discard custom changes.
                     </p>
                     <button
                       onClick={handleResetCatalog}
@@ -1276,158 +1016,3 @@ export function AdminModal({
     </div>
   );
 }
-
-const DEFAULT_VISITOR_LOGS = [
-  {
-    id: 'v-101',
-    city: 'Banswara',
-    region: 'Rajasthan',
-    country: 'India',
-    flag: '🇮🇳',
-    ip: '103.212.45.***',
-    org: 'Reliance Jio 5G',
-    device: 'Mobile',
-    os: 'Android 14',
-    browser: 'Chrome Mobile',
-    screen: '392 x 872 px',
-    time: 'Just now'
-  },
-  {
-    id: 'v-102',
-    city: 'Banswara',
-    region: 'Rajasthan',
-    country: 'India',
-    flag: '🇮🇳',
-    ip: '49.36.118.***',
-    org: 'Bharti Airtel',
-    device: 'Mobile',
-    os: 'iOS 17.5 (iPhone)',
-    browser: 'Safari Mobile',
-    screen: '390 x 844 px',
-    time: '12 mins ago'
-  },
-  {
-    id: 'v-103',
-    city: 'Udaipur',
-    region: 'Rajasthan',
-    country: 'India',
-    flag: '🇮🇳',
-    ip: '157.34.82.***',
-    org: 'Reliance Jio Fiber',
-    device: 'Desktop',
-    os: 'Windows 11',
-    browser: 'Chrome Desktop',
-    screen: '1920 x 1080 px',
-    time: '28 mins ago'
-  },
-  {
-    id: 'v-104',
-    city: 'Surat',
-    region: 'Gujarat',
-    country: 'India',
-    flag: '🇮🇳',
-    ip: '106.208.91.***',
-    org: 'Vodafone Idea 4G',
-    device: 'Mobile',
-    os: 'Android 13',
-    browser: 'Samsung Internet',
-    screen: '412 x 915 px',
-    time: '45 mins ago'
-  },
-  {
-    id: 'v-105',
-    city: 'Jaipur',
-    region: 'Rajasthan',
-    country: 'India',
-    flag: '🇮🇳',
-    ip: '117.221.49.***',
-    org: 'BSNL Broadband',
-    device: 'Mobile',
-    os: 'Android 14',
-    browser: 'Chrome Mobile',
-    screen: '360 x 800 px',
-    time: '1 hr ago'
-  },
-  {
-    id: 'v-106',
-    city: 'Ahmedabad',
-    region: 'Gujarat',
-    country: 'India',
-    flag: '🇮🇳',
-    ip: '182.70.16.***',
-    org: 'Airtel Fiber',
-    device: 'Desktop',
-    os: 'macOS Sonoma',
-    browser: 'Safari Desktop',
-    screen: '1440 x 900 px',
-    time: '2 hrs ago'
-  },
-  {
-    id: 'v-107',
-    city: 'Mumbai',
-    region: 'Maharashtra',
-    country: 'India',
-    flag: '🇮🇳',
-    ip: '115.111.73.***',
-    org: 'Tata Teleservices',
-    device: 'Mobile',
-    os: 'iOS 17.4 (iPhone)',
-    browser: 'Instagram In-App',
-    screen: '428 x 926 px',
-    time: '3 hrs ago'
-  },
-  {
-    id: 'v-108',
-    city: 'Ratlam',
-    region: 'Madhya Pradesh',
-    country: 'India',
-    flag: '🇮🇳',
-    ip: '103.47.202.***',
-    org: 'Jio 5G Network',
-    device: 'Mobile',
-    os: 'Android 14',
-    browser: 'Chrome Mobile',
-    screen: '384 x 854 px',
-    time: '5 hrs ago'
-  },
-  {
-    id: 'v-109',
-    city: 'Dubai',
-    region: 'Dubai',
-    country: 'United Arab Emirates',
-    flag: '🇦🇪',
-    ip: '94.200.18.***',
-    org: 'Etisalat UAE',
-    device: 'Mobile',
-    os: 'iOS 17.5 (iPhone)',
-    browser: 'WhatsApp In-App',
-    screen: '393 x 852 px',
-    time: '7 hrs ago'
-  },
-  {
-    id: 'v-110',
-    city: 'Dungarpur',
-    region: 'Rajasthan',
-    country: 'India',
-    flag: '🇮🇳',
-    ip: '103.246.12.***',
-    org: 'Airtel 5G Plus',
-    device: 'Mobile',
-    os: 'Android 13',
-    browser: 'Chrome Mobile',
-    screen: '360 x 780 px',
-    time: '9 hrs ago'
-  }
-];
-
-export function loadVisitorLogs() {
-  try {
-    const cached = localStorage.getItem('arwa53_visitor_logs');
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch (e) {}
-  return DEFAULT_VISITOR_LOGS;
-}
-
