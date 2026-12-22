@@ -46,26 +46,47 @@ function App() {
       const h = window.location.hash;
       if (h === '#admin') setAdminOpen(true);
       const m = h.match(/^#piece=(.+)$/);
-      if (m) { let id = m[1]; try { id = decodeURIComponent(id); } catch (e) {} const p = loadProducts().find((x) => x.id === id); if (p) setSelected(p); }
+      let p = null;
+      if (m) { let id = m[1]; try { id = decodeURIComponent(id); } catch (e) {} p = loadProducts().find((x) => x.id === id) || null; }
+      setSelected(p);
+      setTrayOpen(!!(history.state && history.state.tray));
     };
     window.addEventListener('keydown', key);
     window.addEventListener('hashchange', hash);
+    window.addEventListener('popstate', hash);
     hash();
-    return () => { window.removeEventListener('keydown', key); window.removeEventListener('hashchange', hash); };
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('hashchange', hash); window.removeEventListener('popstate', hash); };
   }, []);
 
-  /* the address always matches the open piece, so it can be shared */
-  useEffect(() => {
-    if (selected) history.replaceState(null, '', `#piece=${selected.id}`);
-    else if (window.location.hash.startsWith('#piece=')) history.replaceState(null, '', window.location.pathname + window.location.search);
-  }, [selected]);
+  /* Back closes the open piece or tray instead of leaving the site, and the address can be shared.
+     One history entry per visit to a view: next/previous replaces it. */
+  const inView = () => { const h = history.state; return !!(h && (h.piece || h.tray)); };
+  function showPiece(p) {
+    const url = `#piece=${encodeURIComponent(p.id)}`;
+    if (selected && !inView()) history.replaceState(null, '', url);
+    else history[inView() ? 'replaceState' : 'pushState']({ piece: 1 }, '', url);
+    setTrayOpen(false);
+    setSelected(p);
+  }
+  function closePiece() {
+    if (inView()) { history.back(); return; }
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    setSelected(null);
+  }
+  function showTray() {
+    if (!inView()) history.pushState({ tray: 1 }, '');
+    setTrayOpen(true);
+  }
+  function closeTray() {
+    if (inView()) history.back(); else setTrayOpen(false);
+  }
 
   /* the piece you tap travels from its compartment to the large view */
   function openPiece(p, e) {
     const img = e && e.currentTarget && e.currentTarget.querySelector('.piece img');
-    if (!img || !document.startViewTransition || prefersReducedMotion()) { setSelected(p); return; }
+    if (!img || !document.startViewTransition || prefersReducedMotion()) { showPiece(p); return; }
     img.style.viewTransitionName = 'piece';
-    const t = document.startViewTransition(() => { img.style.viewTransitionName = ''; flushSync(() => setSelected(p)); });
+    const t = document.startViewTransition(() => { img.style.viewTransitionName = ''; flushSync(() => showPiece(p)); });
     t.ready.catch(() => {});
     t.finished.catch(() => {});
   }
@@ -100,7 +121,7 @@ function App() {
       <div className="lamp" ref={glow} aria-hidden="true" />
       <div className="page">
         <a className="skip" href="#shop">Skip to the jewellery</a>
-        <Header storeInfo={storeInfo} trayCount={live.length} onSearch={() => setSearchOpen(true)} onTray={() => setTrayOpen(true)} onLogo={onLogo} />
+        <Header storeInfo={storeInfo} trayCount={live.length} onSearch={() => setSearchOpen(true)} onTray={showTray} onLogo={onLogo} />
         <main>
           <Hero products={products} onOpen={openPiece} storeInfo={storeInfo} />
           <Alcoves products={products} onPick={pickCategory} />
@@ -112,10 +133,10 @@ function App() {
         </main>
         <Footer storeInfo={storeInfo} onAdmin={() => setAdminOpen(true)} onPick={pickCategory} />
       </div>
-      <Dock storeInfo={storeInfo} trayCount={live.length} onTray={() => setTrayOpen(true)} />
-      <ProductView product={selected} products={products} onClose={() => setSelected(null)} onOpen={setSelected} inTray={selected ? live.includes(selected.id) : false} onTray={toggleTray} storeInfo={storeInfo} onToast={say} />
-      <TrayDrawer open={trayOpen} onClose={() => setTrayOpen(false)} products={products} tray={live} onTray={toggleTray} onOpen={setSelected} storeInfo={storeInfo} />
-      <SearchBox open={searchOpen} onClose={() => setSearchOpen(false)} products={products} onOpen={setSelected} onCategory={pickCategory} />
+      <Dock storeInfo={storeInfo} trayCount={live.length} onTray={showTray} />
+      <ProductView product={selected} products={products} onClose={closePiece} onOpen={showPiece} inTray={selected ? live.includes(selected.id) : false} onTray={toggleTray} storeInfo={storeInfo} onToast={say} />
+      <TrayDrawer open={trayOpen} onClose={closeTray} products={products} tray={live} onTray={toggleTray} onOpen={showPiece} storeInfo={storeInfo} />
+      <SearchBox open={searchOpen} onClose={() => setSearchOpen(false)} products={products} onOpen={showPiece} onCategory={pickCategory} />
       <AdminModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} products={products} setProducts={setProducts} storeInfo={storeInfo} setStoreInfo={setStoreInfo} onToast={say} />
       <Toast message={toast.msg} show={toast.show} />
     </>

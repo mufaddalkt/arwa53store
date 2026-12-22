@@ -134,14 +134,14 @@ export function TrayDrawer({ open, onClose, products, tray, onTray, onOpen, stor
           <div className="drawer-none">
             <Layers size={34} />
             <p>Your tray is empty. Press + on any piece and it will be laid out here, with the total.</p>
-            <button className="btn btn-gold" onClick={() => { onClose(); setTimeout(() => document.getElementById('shop')?.scrollIntoView(), 30); }}>Go to the counter</button>
+            <button className="btn btn-gold" onClick={() => { onClose(); setTimeout(() => document.getElementById('shop')?.scrollIntoView(), 160); }}>Go to the counter</button>
           </div>
         ) : (
           <>
             <div className="drawer-tray">
               {items.map((p) => (
                 <div className="drawer-slot" key={p.id}>
-                  <button onClick={() => { onClose(); onOpen(p); }} aria-label={`See ${p.name}`}><Piece product={p} alt="" /></button>
+                  <button onClick={() => onOpen(p)} aria-label={`See ${p.name}`}><Piece product={p} alt="" /></button>
                   <span>{p.name}</span><b>{formatINR(p.price)}</b>
                   <button className="drawer-out" onClick={() => onTray(p.id)} aria-label={`Take out ${p.name}`}><X size={15} /></button>
                 </div>

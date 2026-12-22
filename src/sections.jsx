@@ -342,22 +342,33 @@ export function Budget({ products, onOpen, tray, onKeep, storeInfo }) {
 function Film({ f, label, cat, onPick }) {
   const v = useRef(null);
   const [on, setOn] = useState(false);
+  const [held, setHeld] = useState(prefersReducedMotion);
+  const hold = useRef(held);
+  const play = () => {
+    const el = v.current;
+    if (!el.getAttribute('src')) el.src = film(f);
+    el.play().then(() => setOn(true)).catch((e) => { if (e.name === 'NotAllowedError') { hold.current = true; setHeld(true); } });
+  };
   useEffect(() => {
-    if (prefersReducedMotion()) return undefined;
     const io = new IntersectionObserver(([e]) => {
-      const el = v.current;
-      if (e.isIntersecting) { if (!el.src) el.src = film(f); el.play().then(() => setOn(true)).catch(() => {}); } else el.pause();
+      if (!e.isIntersecting) v.current.pause();
+      else if (!hold.current) play();
     }, { threshold: 0.6 });
     io.observe(v.current);
     return () => io.disconnect();
   }, [f]);
+  const toggle = () => {
+    hold.current = !hold.current;
+    setHeld(hold.current);
+    if (hold.current) v.current.pause(); else play();
+  };
   return (
     <figure className="film">
       <div className="film-glass">
         <img src={poster(f)} alt="" loading="lazy" width="600" height="1066" />
         <video ref={v} muted loop playsInline preload="none" className={on ? 'on' : ''} aria-label={label} />
       </div>
-      <figcaption><b>{label}</b><button className="btn-text" onClick={() => onPick(cat)}>See {catName(cat).toLowerCase()} <ArrowRight size={15} /></button></figcaption>
+      <figcaption><b>{label}</b><button className="film-btn" onClick={toggle} aria-label={`${held ? 'Play' : 'Pause'} ${label}`}>{held ? <Play size={16} /> : <Pause size={16} />}</button><button className="btn-text" onClick={() => onPick(cat)}>See {catName(cat).toLowerCase()} <ArrowRight size={15} /></button></figcaption>
     </figure>
   );
 }
@@ -376,16 +387,16 @@ const FAQS = [
   ['How do I buy a piece?', 'Add what you like to your tray and send it to us on WhatsApp. We reply with what is available, and you can come to the shop to try it on.'],
   ['Can I try things on first?', 'Yes. Come to the shop in Najmi Bagh, Nai Abadi, and try on anything you like.'],
   ['Do you resize or make custom pieces?', 'No. We do not resize and we do not take custom orders. Every piece is sold exactly as you see it, so please try it on first.'],
-  ['Are the stones real?', 'No. They are artificial stones. When we say red, green or blue, we mean the colour, not the gem.'],
+  ['Are the stones real?', 'No. They are artificial stones. Names like Emerald-Tone, Ruby-Tone and Sapphire-Tone describe the colour, not the gem.'],
 ];
 
 export function GoodToKnow({ products }) {
-  const ring = products.find((p) => p.category === 'Rings');
+  const from = Math.min(...products.map((p) => p.price).filter(Boolean));
   return (
     <section className="know" id="good-to-know">
       <div className="know-in">
         <div>
-          <h2>It looks like gold.<br />It costs {formatINR(ring ? ring.price : 200)}.</h2>
+          <h2>It looks like gold.<br />It starts at {formatINR(from)}.</h2>
           <p>Everything we sell is artificial jewellery with a gold-look finish. It is not gold and we will never tell you it is. You get the shine for a wedding, a festival or a Tuesday, without worrying about it.</p>
         </div>
         <div className="faq">
